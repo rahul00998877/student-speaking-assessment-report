@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Speaking Assessment Report</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      width: 650px;
+      margin: 40px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 6px 0 15px 0;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #2a7cff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      margin-bottom: 25px;
+    }
+
+    .overall-score {
+      text-align: center;
+      font-size: 48px;
+      color: #2a7cff;
+      margin: 20px 0;
+    }
+
+    .feedback-box {
+      margin-top: 25px;
+      padding: 15px;
+      background: #eef2ff;
+      border-left: 5px solid #2a7cff;
+    }
+
+    canvas {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- INPUT SECTION -->
+  <h1>Speaking Assessment</h1>
+
+  <label>Pronunciation (0–9)</label>
+  <input type="number" id="pronunciation" min="0" max="9" step="0.1">
+
+  <label>Fluency (0–9)</label>
+  <input type="number" id="fluency" min="0" max="9" step="0.1">
+
+  <label>Vocabulary (0–9)</label>
+  <input type="number" id="vocabulary" min="0" max="9" step="0.1">
+
+  <label>Grammar (0–9)</label>
+  <input type="number" id="grammar" min="0" max="9" step="0.1">
+
+  <button onclick="generateReport()">Generate Report</button>
+
+  <!-- REPORT SECTION -->
+  <h1>Speaking Assessment Report</h1>
+
+  <div class="overall-score">
+    <span id="overallScore">--</span> / 9
+  </div>
+
+  <canvas id="scoreChart"></canvas>
+
+  <div class="feedback-box">
+    <h3>Descriptive Feedback</h3>
+    <p id="feedback">Enter scores to generate report.</p>
+  </div>
+
+</div>
+
+<script>
+  let chart;
+
+  function generateReport() {
+    const pronunciation = Number(document.getElementById("pronunciation").value);
+    const fluency = Number(document.getElementById("fluency").value);
+    const vocabulary = Number(document.getElementById("vocabulary").value);
+    const grammar = Number(document.getElementById("grammar").value);
+
+    if (
+      isNaN(pronunciation) ||
+      isNaN(fluency) ||
+      isNaN(vocabulary) ||
+      isNaN(grammar)
+    ) {
+      alert("Please enter all scores");
+      return;
+    }
+
+    const overallScore = (
+      (pronunciation + fluency + vocabulary + grammar) / 4
+    ).toFixed(1);
+
+    document.getElementById("overallScore").innerText = overallScore;
+
+    let feedback = "";
+    if (overallScore >= 8) {
+      feedback = "Excellent performance with strong control over speaking skills.";
+    } else if (overallScore >= 6) {
+      feedback = "Good performance with minor inaccuracies.";
+    } else {
+      feedback = "Needs improvement in speaking skills.";
+    }
+
+    document.getElementById("feedback").innerText = feedback;
+
+    const ctx = document.getElementById("scoreChart");
+
+    if (chart) {
+      chart.destroy();
+    }
+
+    chart = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: ["Pronunciation", "Fluency", "Vocabulary", "Grammar"],
+        datasets: [
+          {
+            label: "Score (out of 9)",
+            data: [pronunciation, fluency, vocabulary, grammar],
+            backgroundColor: "#2a7cff"
+          }
+        ]
+      },
+      options: {
+        scales: {
+          y: {
+            min: 0,
+            max: 9
+          }
+        }
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
